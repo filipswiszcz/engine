@@ -188,4 +188,47 @@ void pool_allocator::reset(void) {
     node->next = nullptr; 
 }
 
+// DOUBLE BUFFERED ALLOCATOR
+
+allocator_status double_buffered_allocator::initialize(void * const head, const size_t capacity) noexcept {
+    if (!ENGINE_ASSERT(head != nullptr)) {
+        return allocator_status::INVALID_ARGUMENT;
+    }
+    if (!ENGINE_ASSERT(capacity >= 2)) {
+        return allocator_status::INVALID_CAPACITY;
+    }
+
+    const size_t half_capacity = (capacity * 0.5);
+    u8 * const base = static_cast<u8*>(head);
+
+    allocator_status status = this->allocators[0].initialize(base, half_capacity);
+    if (status != allocator_status::SUCCESS) {
+        return status;
+    }
+    status = this->allocators[1].initialize((base + half_capacity), half_capacity);
+    if (status != allocator_status::SUCCESS) {
+        return status;
+    }
+
+    this->active_allocator = 0U;
+
+    return allocator_status::SUCCESS;
+}
+
+allocation_result double_buffered_allocator::allocate(const size_t size, const size_t alignment) noexcept {
+    return this->allocators[this->active_allocator].allocate(size, alignment);
+}
+
+void double_buffered_allocator::swap(void) noexcept {
+    this->active_allocator = static_cast<u8>(this->active_allocator ^ 1U);
+    this->allocators[this->active_allocator].reset();
+}
+
+void double_buffered_allocator::reset(void) noexcept {
+    this->allocators[0].reset();
+    this->allocators[1].reset();
+    this->active_allocator = 0U;
+}
+
+
 }

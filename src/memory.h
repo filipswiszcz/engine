@@ -54,10 +54,20 @@ private:
     size_t used;
     size_t chunk_size;
     u32 chunk_counter;
+
     node *nodes;
 };
 
-class double_buffered_allocator {};
+class double_buffered_allocator {
+public:
+    [[nodiscard]] allocator_status initialize(void * const head, const size_t capacity) noexcept;
+    [[nodiscard]] allocation_result allocate(const size_t size, const size_t alignment = default_alignment) noexcept;
+    void swap(void) noexcept;
+    void reset(void) noexcept;
+private:
+    linear_allocator allocators[2];
+    u8 active_allocator;
+};
 
 }
 
