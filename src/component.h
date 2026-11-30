@@ -1,6 +1,6 @@
 #ifndef ARM_COMPONENT_H
 
-class Component {
+class component {
 public:
     void initialize(void);
     void update(void);

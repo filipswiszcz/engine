@@ -48,13 +48,15 @@ struct asset_descriptor {
 
 class asset_manager {
 public:
-    [[nodiscard]] asset_manager_status initialize(void) noexcept;
+    [[nodiscard]] asset_manager_status initialize(void * const memory_block, const size_t block_size) noexcept;
     [[nodiscard]] asset_manager_status index_assets(const char *dirpath) noexcept;
     
     [[nodiscard]] asID find_asset(const char *filepath) const noexcept;
     [[nodiscard]] asID load_asset(const char *filepath) noexcept;
     [[nodiscard]] asset_manager_status release_asset(const asID id) noexcept;
 private:
+    linear_allocator allocator;
+
     [[nodiscard]] asset_manager_status _read_gltf_file(const asset_descriptor *descriptor) noexcept;
 };
 

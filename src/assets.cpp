@@ -4,7 +4,11 @@
 
 namespace core {
 
-asset_manager_status asset_manager::initialize(void) noexcept {
+asset_manager_status asset_manager::initialize(void * const memory_block, const size_t block_size) noexcept {
+    if (this->allocator.initialize(memory_block, block_size) != allocator_status::SUCCESS) {
+        return asset_manager_status::OUT_OF_MEMORY;
+    }
+
     return asset_manager_status::SUCCESS;
 }
 

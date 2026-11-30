@@ -16,9 +16,9 @@
 #include "common.h"
 #include "math.h" // temp
 
-namespace Renderer {
+namespace renderer {
 
-enum class ShaderStatus : u8 {
+enum class shader_status : u8 {
     SUCCESS = 0,
     FILE_NOT_FOUND,
     COMPILATION_FAILED,
@@ -27,41 +27,41 @@ enum class ShaderStatus : u8 {
     INVALID_PARAMETER
 };
 
-class Shader {
+class shader {
 public:
-    Shader() : program(0) {
+    shader() : program(0) {
         ids[0] = 0;
         ids[1] = 0;
     }
-    ShaderStatus initialize(std::string paths[2]); // dont use string you silly goose
-    ShaderStatus use(void);
+    shader_status initialize(std::string paths[2]); // dont use string you silly goose
+    shader_status use(void);
     i32 get() const {return program;} // add asserts
-    ShaderStatus set(std::string name, f32 val);
-    ShaderStatus set(std::string name, f64 val);
-    ShaderStatus set(std::string name, i8 val);
-    ShaderStatus set(std::string name, i16 val);
-    ShaderStatus set(std::string name, i32 val);
-    ShaderStatus set(std::string name, i64 val);
-    ShaderStatus set(std::string name, u8 val);
-    ShaderStatus set(std::string name, u16 val);
-    ShaderStatus set(std::string name, u32 val);
-    ShaderStatus set(std::string name, u64 val);
-    ShaderStatus set(std::string name, v2 vec);
-    ShaderStatus set(std::string name, v3 vec);
-    ShaderStatus set(std::string name, v4 vec);
-    // ShaderStatus set(std::string name, m2 mat);
-    // ShaderStatus set(std::string name, m3 mat);
-    ShaderStatus set(std::string name, m4 mat);
+    shader_status set(std::string name, f32 val);
+    shader_status set(std::string name, f64 val);
+    shader_status set(std::string name, i8 val);
+    shader_status set(std::string name, i16 val);
+    shader_status set(std::string name, i32 val);
+    shader_status set(std::string name, i64 val);
+    shader_status set(std::string name, u8 val);
+    shader_status set(std::string name, u16 val);
+    shader_status set(std::string name, u32 val);
+    shader_status set(std::string name, u64 val);
+    shader_status set(std::string name, v2 vec);
+    shader_status set(std::string name, v3 vec);
+    shader_status set(std::string name, v4 vec);
+    // shader_status set(std::string name, m2 mat);
+    // shader_status set(std::string name, m3 mat);
+    shader_status set(std::string name, m4 mat);
 private:
     i32 ids[2]; // [0] = vert, [1] = frag
     i32 program;
     std::string read(std::string &path);
-    // ShaderStatus read(std::string &path);
-    ShaderStatus compile(i32 &id, u32 type, const std::string &code); // i dont need args here probably
-    ShaderStatus link(void);
-    // ShaderStatus delete();
+    // shader_status read(std::string &path);
+    shader_status compile(i32 &id, u32 type, const std::string &code); // i dont need args here probably
+    shader_status link(void);
+    // shader_status delete();
 };
 
-}
+} // renderer
 
 #endif // !ARM_SHADER_H

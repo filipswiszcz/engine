@@ -2,20 +2,20 @@
 
 // public
 
-namespace Renderer {
+namespace renderer {
 
-ShaderStatus Shader::initialize(std::string paths[2]) {
+shader_status shader::initialize(std::string paths[2]) {
     std::string vs_code = this->read(paths[0]);
     std::string fs_code = this->read(paths[1]);
 
     // empty code asserts
 
-    ShaderStatus vs_compile_status = this->compile(this->ids[0], GL_VERTEX_SHADER, vs_code);
-    if (vs_compile_status != ShaderStatus::SUCCESS) {
+    shader_status vs_compile_status = this->compile(this->ids[0], GL_VERTEX_SHADER, vs_code);
+    if (vs_compile_status != shader_status::SUCCESS) {
         return vs_compile_status;
     }
-    ShaderStatus fs_compile_status = this->compile(this->ids[1], GL_FRAGMENT_SHADER, fs_code);
-    if (fs_compile_status != ShaderStatus::SUCCESS) {
+    shader_status fs_compile_status = this->compile(this->ids[1], GL_FRAGMENT_SHADER, fs_code);
+    if (fs_compile_status != shader_status::SUCCESS) {
         // delete vertex shader, because it went ok
         return fs_compile_status;
     }
@@ -23,7 +23,7 @@ ShaderStatus Shader::initialize(std::string paths[2]) {
     this->program = glCreateProgram();
     if (this->program == 0) {
         // delete shaders etc
-        return ShaderStatus::CREATION_FAILED;
+        return shader_status::CREATION_FAILED;
     }
 
     glAttachShader(this->program, this->ids[0]);
@@ -32,127 +32,127 @@ ShaderStatus Shader::initialize(std::string paths[2]) {
     return this->link();
 }
 
-ShaderStatus Shader::use(void) {
+shader_status shader::use(void) {
     // some asserts
     glUseProgram(this->program);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, f32 val) {
+shader_status shader::set(std::string name, f32 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1f(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, f64 val) {
+shader_status shader::set(std::string name, f64 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1d(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, i8 val) {
+shader_status shader::set(std::string name, i8 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1i(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, i16 val) {
+shader_status shader::set(std::string name, i16 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1i(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, i32 val) {
+shader_status shader::set(std::string name, i32 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1i(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, i64 val) {
+shader_status shader::set(std::string name, i64 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1i(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, u8 val) {
+shader_status shader::set(std::string name, u8 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1ui(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, u16 val) {
+shader_status shader::set(std::string name, u16 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1ui(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, u32 val) {
+shader_status shader::set(std::string name, u32 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1ui(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, u64 val) {
+shader_status shader::set(std::string name, u64 val) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform1ui(glGetUniformLocation(this->program, name.c_str()), val);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, v2 vec) {
+shader_status shader::set(std::string name, v2 vec) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform2f(glGetUniformLocation(this->program, name.c_str()), vec.x, vec.y);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, v3 vec) {
+shader_status shader::set(std::string name, v3 vec) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform3f(glGetUniformLocation(this->program, name.c_str()), vec.x, vec.y, vec.z);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, v4 vec) {
+shader_status shader::set(std::string name, v4 vec) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniform4f(glGetUniformLocation(this->program, name.c_str()), vec.x, vec.y, vec.z, vec.w);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::set(std::string name, m4 mat) {
+shader_status shader::set(std::string name, m4 mat) {
     if (!ENGINE_ASSERT(name.c_str() != NULL)) {
-        return ShaderStatus::INVALID_PARAMETER;
+        return shader_status::INVALID_PARAMETER;
     }
     glUniformMatrix4fv(glGetUniformLocation(this->program, name.c_str()), 1, 0, &mat.m[0][0]);
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
 // private
 
-std::string Shader::read(std::string &path) {
+std::string shader::read(std::string &path) {
     std::ifstream file(path, std::ios::in | std::ios::binary | std::ios::ate);
 
     // assert file open
@@ -172,10 +172,10 @@ std::string Shader::read(std::string &path) {
     // return code;
 }
 
-ShaderStatus Shader::compile(i32 &id, u32 type, const std::string &code) {
+shader_status shader::compile(i32 &id, u32 type, const std::string &code) {
     id = glCreateShader(type);
     if (id == 0) {
-        return ShaderStatus::COMPILATION_FAILED;
+        return shader_status::COMPILATION_FAILED;
     }
 
     const char *source = code.c_str();
@@ -194,23 +194,23 @@ ShaderStatus Shader::compile(i32 &id, u32 type, const std::string &code) {
         glDeleteShader(id);
         id = 0;
 
-        return ShaderStatus::COMPILATION_FAILED;
+        return shader_status::COMPILATION_FAILED;
     }
 
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-ShaderStatus Shader::link() {
+shader_status shader::link() {
     glLinkProgram(this->program);
 
     i32 params;
     glGetProgramiv(this->program, GL_LINK_STATUS, &params);
     if (params == 0) {
         // print error in DEBUG
-        return ShaderStatus::LINK_FAILED;
+        return shader_status::LINK_FAILED;
     }
 
-    return ShaderStatus::SUCCESS;
+    return shader_status::SUCCESS;
 }
 
-}
+} // renderer

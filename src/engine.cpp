@@ -1,8 +1,10 @@
 #include "engine.h"
 
+namespace core {
+
 // public
 
-void Engine::initialize(void) {
+void engine::initialize(void) {
 
     // glfw
     if (!ENGINE_ASSERT(glfwInit())) {
@@ -28,7 +30,8 @@ void Engine::initialize(void) {
 
     glfwMakeContextCurrent(this->platform.window);
     glfwSetWindowUserPointer(this->platform.window, this);
-    glfwSetKeyCallback(this->platform.window, callback_key);
+    glfwSetFramebufferSizeCallback(this->platform.window, framebuffer_size_callback);
+    glfwSetKeyCallback(this->platform.window, key_callback);
     // glfwSetInputMode(this->platform.window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glfwSwapInterval(1);
 
@@ -71,7 +74,7 @@ void Engine::initialize(void) {
     this->camera.lock = 0;
 
     // gizmo
-    this->gizmo.type = GizmoType::TRANSLATE;
+    this->gizmo.type = gizmo_type::TRANSLATE;
     this->gizmo.pos = {0.0f, 2.0f, 0.0f};
     this->gizmo.mx = 0.0;
     this->gizmo.my = 0.0;
@@ -115,14 +118,14 @@ void Engine::initialize(void) {
     this->objects[3].color = {0.0f, 0.0f, 0.0f, 1.0f};
 
     // engine
-    this->mode = EngineMode::SELECTION;
+    this->mode = viewport_mode::SELECTION;
 
     // clock
     this->clock.lft = glfwGetTime();
 
 }
 
-void Engine::update(void) {
+void engine::tick(void) {
     while (!glfwWindowShouldClose(this->platform.window)) {
 
         // clock
@@ -190,12 +193,12 @@ void Engine::update(void) {
         }
 
         for (u32 i = 0; i < 4; i++) {
-            Mat4_t model(1.0f);
+            m4 model(1.0f);
             model = translate(model, this->objects[i].pos);
             this->renderer.push_cmd(this->objects[i].id, 0, model, this->objects[i].color); // cube
         }
 
-        Mat4_t mmodel(1.0f);
+        m4 mmodel(1.0f);
         mmodel = translate(mmodel, v3{0.0f, 0.0f, 0.0f});
         this->renderer.push_cmd(2, 0, mmodel, v4{0.8f, 0.8f, 0.8f, 1.0f});
 
@@ -206,25 +209,29 @@ void Engine::update(void) {
     }
 }
 
-void Engine::terminate(void) {
+void engine::terminate(void) {
     glfwTerminate();
 }
 
 // private
 
-void Engine::callback_key(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods) {
-    Engine *engine = static_cast<Engine*>(glfwGetWindowUserPointer(window));
+void engine::framebuffer_size_callback(GLFWwindow *window, i32 width, i32 height) {
+    glViewport(0, 0, width, height);
+}
+
+void engine::key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods) {
+    engine *engine = static_cast<class engine*>(glfwGetWindowUserPointer(window));
     if (engine != nullptr) engine->register_key(key, action);
 }
 
-void Engine::register_key(i32 key, i32 action) {
+void engine::register_key(i32 key, i32 action) {
     if (key < 0 && key > 511) return;
     if (action == GLFW_PRESS) this->platform.keys[key] = 1;
     else if (action == GLFW_RELEASE) this->platform.keys[key] = 0;
 }
 
-void Engine::handle_keyboard(void) {
-    if (this->mode == EngineMode::ROAM) {
+void engine::handle_keyboard(void) {
+    if (this->mode == viewport_mode::ROAM) {
         if (this->platform.keys[GLFW_KEY_W] == GLFW_PRESS) {
             this->camera.pos = (this->camera.pos + (this->camera.tpos * this->camera.speed * this->clock.dt));
         }
@@ -243,16 +250,16 @@ void Engine::handle_keyboard(void) {
     }
 }
 
-void Engine::handle_mouse(void) { // handle more things than only camera hrere lol
+void engine::handle_mouse(void) { // handle more things than only camera hrere lol
     if (glfwGetMouseButton(this->platform.window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
-        if (this->mode != EngineMode::ROAM) { // do it with events or smth (works for now)
-            this->mode = EngineMode::ROAM;
+        if (this->mode != viewport_mode::ROAM) { // do it with events or smth (works for now)
+            this->mode = viewport_mode::ROAM;
             glfwSetInputMode(this->platform.window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
             glfwSetCursorPos(this->platform.window, this->camera.mx, this->camera.my);
         }
     } else if (glfwGetMouseButton(this->platform.window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_RELEASE) {
-        if (this->mode != EngineMode::SELECTION) {
-            this->mode = EngineMode::SELECTION;
+        if (this->mode != viewport_mode::SELECTION) {
+            this->mode = viewport_mode::SELECTION;
             glfwSetInputMode(this->platform.window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         }
     }
@@ -260,7 +267,7 @@ void Engine::handle_mouse(void) { // handle more things than only camera hrere l
     f64 mx, my;
     glfwGetCursorPos(this->platform.window, &mx, &my);
     
-    if (this->mode == EngineMode::SELECTION) {
+    if (this->mode == viewport_mode::SELECTION) {
         f32 x = (2.0f * mx) / this->platform.width - 1.0f;
         f32 y = 1.0f - (2.0f * my) / this->platform.height;
 
@@ -386,7 +393,7 @@ void Engine::handle_mouse(void) { // handle more things than only camera hrere l
         }
     }
 
-    if (this->mode == EngineMode::ROAM) {
+    if (this->mode == viewport_mode::ROAM) {
         f32 offset_x = ((mx - this->camera.mx) * this->camera.sens);
         f32 offset_y = ((this->camera.my - my) * this->camera.sens);
 
@@ -409,14 +416,6 @@ void Engine::handle_mouse(void) { // handle more things than only camera hrere l
     }
 }
 
-void Engine::update_gizmo(void) {}
+void engine::update_gizmo(void) {}
 
-// other
-
-i32 main(void) {
-    Engine engine;
-    engine.initialize();
-    engine.update();
-    engine.terminate();
-    return 0;
-}
+} // namespace core

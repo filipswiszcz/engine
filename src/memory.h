@@ -19,13 +19,13 @@ enum class allocator_status : u8 {
 
 struct allocation_result {
     allocator_status status;
-    void *ptr;
+    void *block;
 };
 
 class sys_allocator { // stateless
 public:
     [[nodiscard]] allocation_result allocate(const size_t size);
-    [[nodiscard]] allocator_status free(void * const ptr, const size_t size);
+    [[nodiscard]] allocator_status free(void * const block, const size_t size);
 };
 
 class linear_allocator {
@@ -43,7 +43,7 @@ class pool_allocator {
 public:
     [[nodiscard]] allocator_status initialize(void * const head, const size_t capacity, const size_t chunk_size, const size_t alignment = default_alignment);
     [[nodiscard]] allocation_result allocate(void);
-    [[nodiscard]] allocator_status free(void * const ptr);
+    [[nodiscard]] allocator_status free(void * const block);
     void reset(void);
 private:
     struct node {

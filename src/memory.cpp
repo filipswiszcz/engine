@@ -12,38 +12,42 @@ namespace core {
 // SYSTEM ALLOCATOR
 
 allocation_result sys_allocator::allocate(const size_t size) {
-    if (!ENGINE_ASSERT(size > 0)) return {allocator_status::INVALID_SIZE, nullptr};
+    if (!ENGINE_ASSERT(size > 0)) {
+        return {allocator_status::INVALID_SIZE, nullptr};
+    }
 
-    void *ptr = nullptr;
+    void *block = nullptr;
 
 #if defined(_WIN32)
-    ptr = VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    block = VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
 #elif defined(__linux__) || defined(__APPLE__) || defined(__unix__)
-    ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); // raw block of zeroed RAM (unbacked by a file)
-    if (ptr == MAP_FAILED) {
-        ptr = nullptr;
+    block = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); // raw block of zeroed RAM (unbacked by a file)
+    if (block == MAP_FAILED) {
+        block = nullptr;
         ENGINE_LOG("SYS_ALLOC_ERR: Failed to create a new mapping!");
     }
 #else
     ENGINE_LOG("SYS_ALLOC_ERR: Platform not supported!");
 #endif
 
-    if (!ENGINE_ASSERT(ptr != nullptr)) {
+    if (!ENGINE_ASSERT(block != nullptr)) {
         return {allocator_status::OUT_OF_MEMORY, nullptr};
     }
 
-    return {allocator_status::SUCCESS, ptr};
+    return {allocator_status::SUCCESS, block};
 }
 
-allocator_status sys_allocator::free(void * const ptr, size_t size) {
-    if (!ENGINE_ASSERT(ptr != nullptr)) return allocator_status::INVALID_ARGUMENT;
+allocator_status sys_allocator::free(void * const block, size_t size) {
+    if (!ENGINE_ASSERT(block != nullptr)) {
+        return allocator_status::INVALID_ARGUMENT;
+    }
 
 #if defined(_WIN32)
-    if (VirtualFree(ptr, 0, MEM_RELEASE) == 0) {
+    if (VirtualFree(block, 0, MEM_RELEASE) == 0) {
         return allocator_status::UNMAP_FAIL;
     }
 #elif defined(__linux__) || defined(__APPLE__) || defined(__unix__)
-    if (munmap(ptr, size) != 0) {
+    if (munmap(block, size) != 0) {
         return allocator_status::UNMAP_FAIL;
     }
 #endif

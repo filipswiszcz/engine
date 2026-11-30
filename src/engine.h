@@ -12,6 +12,7 @@
 
 #include "common.h"
 #include "math.h" // temp
+#include "memory.h"
 #include "physics.h" // temp
 #include "renderer.h"
 // #include "shader.h"
@@ -26,12 +27,14 @@
 
 #define ENGINE_GRID_CELL_WIDTH 10 // px
 
+namespace core {
+
 typedef struct {
     GLFWwindow *window;
     u32 width, height;
     std::string name; // dont use string u mf
     i32 keys[512]; // weirdo
-} Platform_t;
+} platform_t;
 
 typedef struct {
     struct {f64 accum;} phys;
@@ -43,7 +46,7 @@ typedef struct {
     } framerate;
 
     f64 lft, dt; // last frame time, delta time
-} Clock_t;
+} clock_t;
 
 typedef struct {
     v3 pos, tpos, hpos;
@@ -51,16 +54,16 @@ typedef struct {
     f64 mx, my;
     f32 speed, sens;
     u8 lock;
-} Camera_t;
+} camera_t;
 
-enum class GizmoType : u8 {
+enum class gizmo_type : u8 {
     TRANSLATE,
     ROTATE,
     SCALE
 };
 
-typedef struct {
-    GizmoType type;
+typedef struct { // temp jhere
+    gizmo_type type;
     v3 pos;
     f64 mx, my;
     aabb_collider_t colliders[3];
@@ -69,54 +72,59 @@ typedef struct {
     u8 axis;
     u8 visible;
     u8 lock;
-} Gizmo_t;
+} gizmo_t;
 
-typedef struct {
+typedef struct { // temp
     u16 id;
     v3 pos, origin;
     aabb_collider_t collider;
     v4 color;
     //..
-} Object_t;
+} object_t;
 
-enum class EngineMode : u8 {
+enum class viewport_mode : u8 {
     SELECTION,
     ROAM
 };
 
-class Engine {
+class engine {
 public:
     void initialize(void);
-    void update(void);
+    void tick(void);
     void terminate(void);
 private:
-    Platform_t platform;
-    Clock_t clock;
+    platform_t platform;
+    clock_t clock;
+
+    sys_allocator allocator;
     
-    Renderer::Renderer renderer;
+    renderer::renderer renderer;
 
     Mat4_t projection; // ultra temp
     Mat4_t view; // ultra temp
     aabb_collider_t collider; // ultra temp
 
-    Camera_t camera;
-    Gizmo_t gizmo;
+    camera_t camera;
+    gizmo_t gizmo;
 
-    Object_t objects[4];
+    object_t objects[4];
     i32 selected_obj;
 
-    EngineMode mode;
+    viewport_mode mode;
     
     // Simulation simulation;
     // grid polygons init
 
-    static void callback_key(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods);
-    // static void callback_mouse(GLFWwindow *window, i32 button, i32 action, i32 mods);
+    static void framebuffer_size_callback(GLFWwindow* window, i32 width, i32 height);
+    static void key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods);
+    // static void mouse_callback(GLFWwindow *window, i32 button, i32 action, i32 mods);
     void register_key(i32 key, i32 action);
     void handle_keyboard(void);
     void handle_mouse(void);
 
     void update_gizmo(void);
 };
+
+} // namespace core
 
 #endif // !ARM_ENGINE_H

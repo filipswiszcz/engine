@@ -7,12 +7,14 @@
 #include "math.h"
 #include "shader.h"
 
+#define RENDERER_GRAPHICS_API "OpenGL" // "DX12", "Vulkan"
+
 #define DEBUG_RENDERER_MESH_SHADER_ID 0
 #define DEBUG_RENDERER_GRID_SHADER_ID 1
 #define DEBUG_RENDERER_LINE_SHADER_ID 2
 #define DEBUG_RENDERER_DOT_SHADER_ID 3
 
-namespace Renderer {
+namespace renderer {
 
 typedef u16 shID; // shader
 typedef u16 txID; // texture
@@ -21,7 +23,7 @@ typedef u16 meID; // mesh
 typedef u16 moID; // model
 typedef u16 skID; // skeleton
 
-enum class TextureStatus : u8 {
+enum class texture_status : u8 {
     SUCCESS = 0,
     FILE_NOT_FOUND,
     COMPILATION_FAILED,
@@ -29,22 +31,22 @@ enum class TextureStatus : u8 {
     CREATION_FAILED
 };
 
-class Texture {
+class texture {
 public:
-    Texture() : id(0), width(0), height(0), format(0), channels(0) {}
-    TextureStatus initialize(std::string path);
+    texture() : id(0), width(0), height(0), format(0), channels(0) {}
+    texture_status initialize(std::string path);
 private:
     u32 id;
     i32 width, height;
     i32 format, channels;
     std::string read(const char *path);
-    TextureStatus bind(void);
-    TextureStatus destroy(void);
+    texture_status bind(void);
+    texture_status destroy(void);
 };
 
 // enum class MaterialType : u8 {};
 
-struct Material {
+struct material {
     shID shader; // temp
     v4 base_color;
 
@@ -58,41 +60,41 @@ struct Material {
     txID emissive;
 };
 
-struct Mesh {
+struct mesh {
     u32 vao, vbo, ibo;
     u32 vert_counter;
     u32 ind_counter; // mv to size?
     u8 skinned;
 };
 
-struct Bone {
+struct bone {
     i32 parent;
     m4 inverse_bind;
     m4 local_transform;
 };
 
-struct Skeleton {
-    Bone *bones;
+struct skeleton {
+    bone *bones;
     u32 counter;
 };
 
-struct SkeletonPose {
+struct skeleton_pose {
     m4 *transforms;
     u32 counter;
 };
 
-struct ModelPart {
+struct model_part {
     meID mesh;
     maID material;
 };
 
-struct Model {
-    ModelPart *parts;
+struct model {
+    model_part *parts;
     u32 part_counter;
     skID skeleton;
 };
 
-struct Transform {
+struct transform {
     v3 position;
     q4 rotation;
     v3 scale;
@@ -102,31 +104,31 @@ typedef struct {
     m4 view_proj;
     v3 pos; // with padding (std140)
     f32 padd; // can i just use v4?
-} GPUCameraData_t;
+} GPU_camera_data_t;
 
 typedef struct {
     m4 transform;
     v4 tint;
-} GPUInstanceData_t;
+} GPU_instance_data_t;
 
 typedef struct {
     v3 start, end;
     v4 color;
     f32 thickness;
-} GPULineData_t;
+} GPU_line_data_t;
 
 typedef struct {
     v3 pos;
     v4 color;
     f32 thickness;
-} GPUDotData_t;
+} GPU_dot_data_t;
 
-enum class RendererStatus : u8 {
+enum class renderer_status : u8 {
     SUCCESS = 0,
     FILE_NOT_FOUND
 };
 
-enum class RendererPass : u8 {
+enum class renderer_pass : u8 {
     SHADOW = 0,
     DEPTH_PREPASS,
     OPAQUE,
@@ -139,7 +141,7 @@ enum class RendererPass : u8 {
     DEBUG
 };
 
-enum class RendererCommandType : u8 {
+enum class renderer_command_type : u8 {
     GRID = 0,
     MESH,
     TEXT,
@@ -150,15 +152,15 @@ enum class RendererCommandType : u8 {
 typedef struct {
     u64 key; // sort key
 
-    RendererCommandType type;
+    renderer_command_type type;
 
     meID mesh;
     maID material;
 
     u32 instance;
-} RendererCommand_t;
+} renderer_command_t;
 
-class Renderer {
+class renderer {
 public:
     void initialize(void);
     void read_shaders(const char *path);
@@ -191,21 +193,21 @@ private:
     static constexpr u32 MAX_DOTS = 2048;
     static constexpr u32 CHUNK_SIZE = 512;
 
-    Shader shaders[MAX_SHADERS];
-    Texture textures[MAX_TEXTURES];
+    shader shaders[MAX_SHADERS];
+    texture textures[MAX_TEXTURES];
 
-    struct Material materials[MAX_MATERIALS];
-    struct Mesh meshes[MAX_MESHES];
-    struct Model models[MAX_MODELS];
-    struct Skeleton skeletons[MAX_SKELETONS];
+    struct material materials[MAX_MATERIALS];
+    struct mesh meshes[MAX_MESHES];
+    struct model models[MAX_MODELS];
+    struct skeleton skeletons[MAX_SKELETONS];
 
-    RendererCommand_t commands[MAX_INSTANCES];
+    renderer_command_t commands[MAX_INSTANCES];
     u32 cmd_counter = 0;
-    GPUInstanceData_t instances[MAX_INSTANCES];
+    GPU_instance_data_t instances[MAX_INSTANCES];
     u32 inst_counter = 0;
-    GPULineData_t lines[MAX_LINES];
+    GPU_line_data_t lines[MAX_LINES];
     u32 line_counter = 0;
-    GPUDotData_t dots[MAX_DOTS];
+    GPU_dot_data_t dots[MAX_DOTS];
     u32 dot_counter = 0;
 
     struct {
@@ -218,6 +220,6 @@ private:
     } gpu;
 };
 
-}
+} // renderer
 
 #endif // !ARM_RENDERER_H
