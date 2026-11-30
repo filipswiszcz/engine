@@ -34,6 +34,7 @@ typedef struct {
     u32 width, height;
     std::string name; // dont use string u mf
     i32 keys[512]; // weirdo
+    i32 kstates[512]; // key states
 } platform_t;
 
 typedef struct {
@@ -111,6 +112,8 @@ private:
     i32 selected_obj;
 
     viewport_mode mode;
+
+    u8 is_fullscreen = 0;
     
     // Simulation simulation;
     // grid polygons init
@@ -118,6 +121,7 @@ private:
     static void framebuffer_size_callback(GLFWwindow* window, i32 width, i32 height);
     static void key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods);
     // static void mouse_callback(GLFWwindow *window, i32 button, i32 action, i32 mods);
+
     void register_key(i32 key, i32 action);
     void handle_keyboard(void);
     void handle_mouse(void);

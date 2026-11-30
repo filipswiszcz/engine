@@ -35,6 +35,10 @@ void engine::initialize(void) {
     // glfwSetInputMode(this->platform.window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glfwSwapInterval(1);
 
+    for (u32 i = 0; i < 512; i++) {
+        this->platform.kstates[i] = GLFW_RELEASE;
+    }
+
     // glew
 #ifndef __APPLE__
     glewExperimental = 1;
@@ -248,6 +252,21 @@ void engine::handle_keyboard(void) {
     if (this->platform.keys[GLFW_KEY_ESCAPE] == GLFW_PRESS) {
         glfwSetWindowShouldClose(this->platform.window, 1);
     }
+
+    const i32 key_f11 = glfwGetKey(this->platform.window, GLFW_KEY_F11);
+    if (key_f11 == GLFW_PRESS && this->platform.kstates[GLFW_KEY_F11] == GLFW_RELEASE) {
+        if (this->is_fullscreen) {
+            glfwSetWindowMonitor(this->platform.window, nullptr, 100, 100, this->platform.width, this->platform.height, GLFW_DONT_CARE);
+            this->is_fullscreen = 0;
+        } else {
+            GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+            const GLFWvidmode *mode = glfwGetVideoMode(monitor);
+            glfwSetWindowMonitor(this->platform.window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+            this->is_fullscreen = 1;
+        }
+    }
+
+    this->platform.kstates[GLFW_KEY_F11] = key_f11;
 }
 
 void engine::handle_mouse(void) { // handle more things than only camera hrere lol
