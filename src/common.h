@@ -36,6 +36,9 @@ static_assert(sizeof(v4) == 16, "Vec4 must be exactly 16 bytes");
 // static_assert(sizeof(m3) == 36, "Mat3 must be exactly 36 bytes");
 static_assert(sizeof(m4) == 64, "Mat4 must be exactly 64 bytes");
 
+static constexpr u32 KiB = 1024U;
+static constexpr u32 MiB = KiB * KiB;
+
 static Vec3_t PREVIEW_CUBE_VERTICES[8] = {
     {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, 
     {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}

@@ -4,11 +4,11 @@ namespace core {
 
 // public
 
-void engine::initialize(void) {
+engine_status engine::initialize(void) {
 
     // glfw
     if (!ENGINE_ASSERT(glfwInit())) {
-        // do smth with that bro
+        return engine_status::GLFW_FAILED; // yeah, i did broo
     }
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -25,7 +25,7 @@ void engine::initialize(void) {
     this->platform.name = ENGINE_WINDOW_NAME;
     this->platform.window = glfwCreateWindow(this->platform.width, this->platform.height, this->platform.name.c_str(), NULL, NULL);
     if (!ENGINE_ASSERT(this->platform.window)) {
-        // do smth here as well
+        return engine_status::GLFW_FAILED;
     }
 
     glfwMakeContextCurrent(this->platform.window);
@@ -42,8 +42,8 @@ void engine::initialize(void) {
     // glew
 #ifndef __APPLE__
     glewExperimental = 1;
-    if (!ENGINE_ASSERT(glewInit())) {
-        // we have a situation here
+    if (!ENGINE_ASSERT(!glewInit())) {
+        return engine_status::GLEW_FAILED;
     }
 #endif
 
@@ -54,6 +54,29 @@ void engine::initialize(void) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f); // do i need it here?
+
+    // memory
+    sys_allocator allocator;
+    allocation_result mem_sys_alloc_result = allocator.allocate(SYS_MEMORY_CAPACITY);
+    if (mem_sys_alloc_result.status != allocator_status::SUCCESS) {
+        return engine_status::OUT_OF_MEMORY;
+    }
+
+    allocator_status mem_sys_alloc_status = this->allocator.initialize(mem_sys_alloc_result.block, SYS_MEMORY_CAPACITY);
+    if (mem_sys_alloc_status != allocator_status::SUCCESS) {
+        return engine_status::OUT_OF_MEMORY;
+    }
+
+    // assets
+    allocation_result mem_asset_alloc_result = this->allocator.allocate(ASSET_REGISTRY_MEM_CAPACITY);
+    if (mem_asset_alloc_result.status != allocator_status::SUCCESS) {
+        return engine_status::OUT_OF_MEMORY;
+    }
+    
+    asset_manager_status asset_reg_init_status = this->asset_manager.initialize(mem_asset_alloc_result.block, ASSET_REGISTRY_MEM_CAPACITY);
+    if (asset_reg_init_status != asset_manager_status::SUCCESS) {
+        return engine_status::ASSET_REGISTRY_ERROR;
+    }
 
     // renderer
     this->renderer.initialize();
@@ -127,6 +150,7 @@ void engine::initialize(void) {
     // clock
     this->clock.lft = glfwGetTime();
 
+    return engine_status::SUCCESS;
 }
 
 void engine::tick(void) {
@@ -215,6 +239,8 @@ void engine::tick(void) {
 
 void engine::terminate(void) {
     glfwTerminate();
+    sys_allocator allocator;
+    (void) allocator.free(this->allocator.get_head(), SYS_MEMORY_CAPACITY);
 }
 
 // private

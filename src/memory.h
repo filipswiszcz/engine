@@ -33,6 +33,8 @@ public:
     [[nodiscard]] allocator_status initialize(void * const head, const size_t capacity);
     [[nodiscard]] allocation_result allocate(const size_t size, const size_t alignment = default_alignment);
     void reset(void);
+
+    u8 *get_head(void) const {return head;}
 private:
     u8 *head;
     size_t used;

@@ -10,12 +10,12 @@
     #include <GLFW/glfw3.h>
 #endif
 
+#include "assets.h"
 #include "common.h"
 #include "math.h" // temp
 #include "memory.h"
 #include "physics.h" // temp
 #include "renderer.h"
-// #include "shader.h"
 #include "simulation.h"
 
 #define ENGINE_WINDOW_WIDTH 1920 // px
@@ -88,16 +88,30 @@ enum class viewport_mode : u8 {
     ROAM
 };
 
+enum class engine_status : u8 {
+    SUCCESS = 0,
+    GLFW_FAILED,
+    GLEW_FAILED,
+    OUT_OF_MEMORY,
+    ASSET_REGISTRY_ERROR
+};
+
 class engine {
 public:
-    void initialize(void);
+    [[nodiscard]] engine_status initialize(void);
     void tick(void);
     void terminate(void);
 private:
+    static constexpr u32 SYS_MEMORY_CAPACITY = 64 * MiB;
+    static constexpr u32 ASSET_REGISTRY_MEM_CAPACITY = 32 * MiB;
+
     platform_t platform;
     clock_t clock;
 
-    sys_allocator allocator;
+    // sys_allocator allocator;
+    linear_allocator allocator;
+    
+    asset_manager asset_manager;
     
     renderer::renderer renderer;
 
