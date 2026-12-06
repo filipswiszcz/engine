@@ -68,13 +68,13 @@ engine_status engine::initialize(void) {
     }
 
     // assets
-    allocation_result mem_asset_alloc_result = this->allocator.allocate(ASSET_REGISTRY_MEM_CAPACITY);
+    allocation_result mem_asset_alloc_result = this->allocator.allocate(ASSET_REGISTRY_MEMORY_CAPACITY);
     if (mem_asset_alloc_result.status != allocator_status::SUCCESS) {
         return engine_status::OUT_OF_MEMORY;
     }
     
-    asset_manager_status asset_reg_init_status = this->asset_manager.initialize(mem_asset_alloc_result.block, ASSET_REGISTRY_MEM_CAPACITY);
-    if (asset_reg_init_status != asset_manager_status::SUCCESS) {
+    asset_registry_status asset_reg_init_status = this->asset_registry.initialize(mem_asset_alloc_result.block, ASSET_REGISTRY_MEMORY_CAPACITY);
+    if (asset_reg_init_status != asset_registry_status::SUCCESS) {
         return engine_status::ASSET_REGISTRY_ERROR;
     }
 

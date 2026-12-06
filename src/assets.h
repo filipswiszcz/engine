@@ -24,10 +24,11 @@ enum class asset_state : u8 {
     INDEXED,
     LOADING,
     LOADED,
+    UNLOADING,
     FAILED
 };
 
-enum class asset_manager_status : u8 {
+enum class asset_registry_status : u8 {
     SUCCESS = 0,
     FILE_NOT_FOUND,
     FILE_READ_ERROR,
@@ -37,27 +38,45 @@ enum class asset_manager_status : u8 {
     INVALID_ARGUMENT
 };
 
-struct asset_descriptor {
+struct asset_descriptor { // move to SoA
     asID id;
     asset_type type;
     asset_state state;
-    char filepath[256];
-    void *data;
     u32 ref_counter;
+    char filepath[256]; // it will fill my cpu cache lines
+    // void *data;
 };
 
-class asset_manager {
+class asset_registry {
 public:
-    [[nodiscard]] asset_manager_status initialize(void * const memory_block, const size_t block_size) noexcept;
-    [[nodiscard]] asset_manager_status index_assets(const char *dirpath) noexcept;
+    [[nodiscard]] asset_registry_status initialize(void * const memory_block, const size_t block_size) noexcept;
+    [[nodiscard]] asset_registry_status index_assets(const char *dirpath) noexcept;
     
     [[nodiscard]] asID find_asset(const char *filepath) const noexcept;
     [[nodiscard]] asID load_asset(const char *filepath) noexcept;
-    [[nodiscard]] asset_manager_status release_asset(const asID id) noexcept;
+    [[nodiscard]] asset_registry_status release_asset(const asID id) noexcept;
 private:
+    static constexpr u32 MAX_ASSETS = 256;
+    static constexpr u32 MAX_TEXTURES = 16;
+    static constexpr u32 MAX_MODELS = 32;
+
+    // static asserts?
+        // check if all maxes are < max assets?
+
+    static constexpr size_t ASSET_DESCRIPTORS_CAPACITY = MAX_ASSETS * sizeof(asset_descriptor);
+    // static constexpr size_t TEXTURES_CAPACITY = MAX_TEXTURES * sizeof(texture);
+    // static constexpr size_t MODELS_CAPACITY = MAX_MODELS * sizeof(model);
+    
     linear_allocator allocator;
 
-    [[nodiscard]] asset_manager_status _read_gltf_file(const asset_descriptor *descriptor) noexcept;
+    asset_descriptor *asset_descriptors;
+    u32 asset_counter = 0;
+
+    // textures;
+    // models;
+    //..
+
+    [[nodiscard]] asset_registry_status _read_gltf_file(const asset_descriptor *descriptor) noexcept;
 };
 
 }

@@ -102,8 +102,8 @@ public:
     void tick(void);
     void terminate(void);
 private:
-    static constexpr u32 SYS_MEMORY_CAPACITY = 64 * MiB;
-    static constexpr u32 ASSET_REGISTRY_MEM_CAPACITY = 32 * MiB;
+    static constexpr u32 SYS_MEMORY_CAPACITY = 64U * MiB;
+    static constexpr u32 ASSET_REGISTRY_MEMORY_CAPACITY = 32U * MiB;
 
     platform_t platform;
     clock_t clock;
@@ -111,7 +111,7 @@ private:
     // sys_allocator allocator;
     linear_allocator allocator;
     
-    asset_manager asset_manager;
+    asset_registry asset_registry;
     
     renderer::renderer renderer;
 
