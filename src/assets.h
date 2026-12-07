@@ -14,9 +14,23 @@ constexpr asID INVALID_ASSET = 0;
 
 enum class asset_type : u8 {
     UNKNOWN = 0,
-    MODEL,
+    AUDIO,
     TEXTURE,
-    AUDIO
+    MODEL
+};
+
+struct asset_extension {
+    const char *name;
+    asset_type type;
+};
+
+static constexpr asset_extension ASSET_EXTENSIONS[6] = {
+    {"mp3", asset_type::AUDIO},
+    {"jpg", asset_type::TEXTURE},
+    {"png", asset_type::TEXTURE},
+    {"fbx", asset_type::MODEL},
+    {"gltf", asset_type::MODEL},
+    {"glb", asset_type::MODEL}
 };
 
 enum class asset_state : u8 {
@@ -58,10 +72,13 @@ public:
 private:
     static constexpr u32 MAX_ASSETS = 256;
     static constexpr u32 MAX_TEXTURES = 16;
+    static constexpr u32 MAX_MATERIALS = 32;
+    static constexpr u32 MAX_MESHES = 64;
     static constexpr u32 MAX_MODELS = 32;
 
     // static asserts?
         // check if all maxes are < max assets?
+    // static_assert((MAX_TEXTURES + MAX_MODELS) <= MAX_ASSETS, "");
 
     static constexpr size_t ASSET_DESCRIPTORS_CAPACITY = MAX_ASSETS * sizeof(asset_descriptor);
     // static constexpr size_t TEXTURES_CAPACITY = MAX_TEXTURES * sizeof(texture);
@@ -75,6 +92,8 @@ private:
     // textures;
     // models;
     //..
+
+    asset_type _get_file_type(const char *extension) noexcept;
 
     [[nodiscard]] asset_registry_status _read_gltf_file(const asset_descriptor *descriptor) noexcept;
 };

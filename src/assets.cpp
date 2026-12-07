@@ -36,18 +36,54 @@ asset_registry_status asset_registry::index_assets(const char *dirpath) noexcept
             continue;
         }
 
-        const char *filepath = entry.path().generic_string().c_str();
+        std::filesystem::path filepath = entry.path();
+
+        asset_type type = this->_get_file_type(filepath.extension().string().c_str());
+
+        asset_descriptor descriptor = {0};
+        this->asset_descriptors[this->asset_counter].id = this->asset_counter; // do i even need id?
+        this->asset_descriptors[this->asset_counter].type = type;
+        this->asset_descriptors[this->asset_counter].state = asset_state::INDEXED;
+        this->asset_descriptors[this->asset_counter].ref_counter = 0;
+        std::strcpy(this->asset_descriptors[this->asset_counter].filepath, filepath.string().c_str());
+
+        this->asset_counter++;
 
         // check file type etc
+        // switch (auto filepath = entry.path(); filepath.extension()) {
+        //     case ""
+        // }
 
         //..
     }
 
+    // std::cout << "assets: " << this->asset_counter << std::endl;
+    // std::cout << "asset_0_type: " << static_cast<i32>(this->asset_descriptors[0].type) << std::endl;
+
     return asset_registry_status::SUCCESS;
 }
+
+/* PRIVATE */
 
 // asset_registry_status asset_registry::_read_gltf_file(const char *filepath) noexcept {
 //     return asset_registry_status::SUCCESS;
 // }
+
+asset_type asset_registry::_get_file_type(const char *extension) noexcept {
+    if (extension == nullptr || *extension == '\0') {
+        return asset_type::UNKNOWN;
+    }
+    if (*extension == '.') {
+        ++extension;
+    }
+
+    for (auto &entry : ASSET_EXTENSIONS) { // lower case the extension
+        if (std::strcmp(entry.name, extension) == 0) {
+            return entry.type;
+        }
+    }
+
+    return asset_type::UNKNOWN;
+}
 
 }
