@@ -24,13 +24,18 @@ struct asset_extension {
     asset_type type;
 };
 
-static constexpr asset_extension ASSET_EXTENSIONS[6] = {
+static constexpr asset_extension ASSET_EXTENSIONS[11] = {
+    {"aiff", asset_type::AUDIO},
     {"mp3", asset_type::AUDIO},
+    {"wav", asset_type::AUDIO},
+    {"ogg", asset_type::AUDIO},
     {"jpg", asset_type::TEXTURE},
+    {"jpeg", asset_type::TEXTURE},
     {"png", asset_type::TEXTURE},
     {"fbx", asset_type::MODEL},
     {"gltf", asset_type::MODEL},
-    {"glb", asset_type::MODEL}
+    {"glb", asset_type::MODEL},
+    {"obj", asset_type::MODEL}
 };
 
 enum class asset_state : u8 {
