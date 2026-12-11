@@ -78,8 +78,15 @@ engine_status engine::initialize(void) {
         return engine_status::ASSET_REGISTRY_ERROR;
     }
 
+    this->asset_registry.index_assets("res");
+
     // renderer
-    this->renderer.initialize();
+    allocation_result mem_render_alloc_result = this->allocator.allocate(RENDERER_MEMORY_CAPACITY);
+    if (mem_render_alloc_result.status != allocator_status::SUCCESS) {
+        return engine_status::OUT_OF_MEMORY;
+    }
+
+    (void) this->renderer.initialize(mem_render_alloc_result.block, RENDERER_MEMORY_CAPACITY);
     this->renderer.read_shaders("res");
     this->renderer.read_meshes("res/model/johnny.glb");
 

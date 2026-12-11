@@ -9,7 +9,11 @@ namespace renderer {
 
 // public
 
-void renderer::initialize(void) {
+renderer_status renderer::initialize(void * const memory_block, const size_t block_size) {
+    if (this->allocator.initialize(memory_block, block_size) != core::allocator_status::SUCCESS) {
+        return renderer_status::OUT_OF_MEMORY;
+    }
+
     // camera
     glGenBuffers(1, &this->gpu.camera.ubo);
     glBindBuffer(GL_UNIFORM_BUFFER, this->gpu.camera.ubo);

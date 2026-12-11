@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "math.h"
+#include "memory.h"
 #include "shader.h"
 
 #define RENDERER_GRAPHICS_API "OpenGL" // "DX12", "Vulkan"
@@ -125,7 +126,11 @@ typedef struct {
 
 enum class renderer_status : u8 {
     SUCCESS = 0,
-    FILE_NOT_FOUND
+    FILE_NOT_FOUND,
+    FILE_READ_ERROR,
+    FILE_WRITE_ERROR,
+    OUT_OF_MEMORY,
+    CAPACITY_EXCEEDED
 };
 
 enum class renderer_pass : u8 {
@@ -162,7 +167,7 @@ typedef struct {
 
 class renderer {
 public:
-    void initialize(void);
+    [[nodiscard]] renderer_status initialize(void * const memory_block, const size_t block_size);
     void read_shaders(const char *path);
     void read_textures(const char *path);
     void read_materials(const char *path);
@@ -192,6 +197,8 @@ private:
     static constexpr u32 MAX_LINES = 4096;
     static constexpr u32 MAX_DOTS = 2048;
     static constexpr u32 CHUNK_SIZE = 512;
+
+    core::linear_allocator allocator;
 
     shader shaders[MAX_SHADERS];
     texture textures[MAX_TEXTURES];

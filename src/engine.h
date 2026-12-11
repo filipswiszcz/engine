@@ -103,7 +103,8 @@ public:
     void terminate(void);
 private:
     static constexpr u32 SYS_MEMORY_CAPACITY = 64U * MiB;
-    static constexpr u32 ASSET_REGISTRY_MEMORY_CAPACITY = 32U * MiB;
+    static constexpr u32 ASSET_REGISTRY_MEMORY_CAPACITY = 8U * MiB;
+    static constexpr u32 RENDERER_MEMORY_CAPACITY = 16 * MiB;
 
     platform_t platform;
     clock_t clock;
